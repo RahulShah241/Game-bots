@@ -7,6 +7,7 @@ import cv2
 import keyboard
 import mss
 import numpy as np
+import random
 import pyautogui
 
 FPS = 120
@@ -15,8 +16,8 @@ LEAD = 0.05        # seconds of look-ahead to limit overshoot (0 = off)
 
 # Full loop: popup gone -> wait -> Esc -> click at the mouse position -> detect again
 CAST_DELAY = 2.0   # seconds after the popup closes
-CLICK_DELAY = 0.5  # pause between Esc and the click
-CAST_RETRY = 15.0   # click again if no popup this long after a click
+CLICK_DELAY = 1  # pause between Esc and the click
+CAST_RETRY = 10.0   # click again if no popup this long after a click
 
 
 def find_bar(hsv):
@@ -81,6 +82,7 @@ def cast(press_esc):
 
 
 def main():
+    global CAST_RETRY
     enabled = f8_prev = False
     held = region = None
     last_x = last_t = 0.0
@@ -145,6 +147,8 @@ def main():
                     cast(need_esc)
                     need_esc = False
                     next_cast = time.perf_counter() + CAST_RETRY
+                    CAST_RETRY = random.uniform(8.0, 12.0)  # randomize retry time to avoid detection
+
                 time.sleep(max(0.0, 1 / FPS - (time.perf_counter() - start)))
         finally:
             hold(None, held)
